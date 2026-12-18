@@ -1,1 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Luyện theo chủ đề – Góc học tập lớp 9</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f4f7ff;
+      color: #243047;
+      font: 16px/1.6 Arial, sans-serif;
+    }
+    header {
+      padding: 28px 18px;
+      background: linear-gradient(120deg, #2542a9, #6482eb);
+      color: white;
+    }
+    .wrap { max-width: 820px; margin: auto; padding: 0 18px; }
+    header h1 { margin: 10px 0 4px; font-size: 1.8rem; }
+    header p { margin: 0; }
+    header a { color: white; }
+    main { padding-top: 22px !important; padding-bottom: 40px !important; }
+    .card {
+      background: white;
+      border: 1px solid #dce4f2;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h2 { margin-top: 0; color: #172554; }
+    label { cursor: pointer; }
+    select {
+      width: 100%;
+      padding: 12px;
+      margin: 6px 0 16px;
+      border: 1px solid #b9c7df;
+      border-radius: 9px;
+      background: white;
+      font: inherit;
+    }
+    .question {
+      padding: 17px 0;
+      border-bottom: 1px solid #e3e9f3;
+    }
+    .question:last-child { border-bottom: 0; }
+    .question strong { display: block; margin-bottom: 8px; }
+    .question label { display: block; padding: 5px 0; }
+    .question input { accent-color: #3456c9; }
+    .correct, .incorrect {
+      padding: 15px;
+      margin: 12px -10px;
+      border-radius: 10px;
+    }
+    .correct {
+      background: #e8fff1;
+      outline: 1px solid #34aa72;
+      animation: pop .5s ease;
+    }
+    .incorrect {
+      background: #fff2f0;
+      outline: 1px solid #e68b82;
+    }
+    @keyframes pop {
+      50% { transform: scale(1.015); }
+    }
+    .explain { margin: 8px 0 0; font-size: .94rem; }
+    button {
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 9px;
+      background: #3456c9;
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+    #result { font-weight: bold; }
+    .muted { color: #61718b; }
+    footer { text-align: center; padding: 18px; color: #61718b; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a href="index.html">← Về trang chủ</a>
+      <h1>Luyện theo chủ đề</h1>
+      <p>Chọn môn, chọn chủ đề, trả lời 10 câu rồi chấm bài.</p>
+    </div>
+  </header>
 
+  <main class="wrap">
+    <div class="card">
+      <label for="subject"><strong>1. Chọn môn</strong></label>
+      <select id="subject"></select>
+
+      <label for="topic"><strong>2. Chọn chủ đề</strong></label>
+      <select id="topic"></select>
+
+      <p id="topicDescription" class="muted"></p>
+    </div>
+
+    <div class="card">
+      <h2 id="quizTitle">Câu hỏi</h2>
+      <div id="questions"></div>
+      <button id="grade" type="button">Chấm bài</button>
+      <p id="result" aria-live="polite"></p>
+    </div>
+
+    <p class="muted">Câu hỏi ôn tập tham khảo, không phải đề thi chính thức của Lạng Sơn. Kết quả trang này chưa đồng bộ với BXH chung.</p>
+  </main>
+
+  <footer>Góc học tập · Ôn thi vào lớp 10</footer>
+
+  <script>
+    // Mỗi câu gồm: [câu hỏi, [3 đáp án], vị trí đáp án đúng (0–2), giải thích].
+    const data = {
+      "Toán": {
+        "Hằng đẳng thức và căn bậc hai": {
+          description: "Ôn biến đổi biểu thức, lũy thừa và căn bậc hai.",
+          questions: [
+            ["(a + b)² bằng:", ["a² + b²", "a² + 2ab + b²", "a² − 2ab + b²"], 1, "Khai triển bình phương của một tổng."],
+            ["(x − 3)² bằng:", ["x² − 6x + 9", "x² − 9", "x² + 6x + 9"], 0, "(x − 3)² = x² − 6x + 9."],
+            ["x² − 25 bằng:", ["(x − 5)²", "(x − 5)(x + 5)", "(x + 5)²"], 1, "Áp dụng hiệu hai bình phương."],
+            ["(a + b)³ bằng:", ["a³ + b³", "a³ + 3a²b + 3ab² + b³", "a³ − 3a²b + 3ab² − b³"], 1, "Đây là lập phương của một tổng."],
+            ["a³ − b³ bằng:", ["(a − b)(a² + ab + b²)", "(a − b)(a² − ab + b²)", "(a + b)(a² − ab + b²)"], 0, "Hiệu hai lập phương: a³ − b³ = (a − b)(a² + ab + b²)."],
+            ["√64 bằng:", ["−8", "8", "±8"], 1, "Căn bậc hai số học không âm."],
+            ["√(x²) bằng:", ["x với mọi x", "−x với mọi x", "|x|"], 2, "√(x²) luôn không âm nên bằng |x|."],
+            ["√9 · √4 bằng:", ["5", "6", "12"], 1, "√9 = 3 và √4 = 2; tích bằng 6."],
+            ["(2x)² bằng:", ["2x²", "4x²", "4x"], 1, "Bình phương cả 2 và x."],
+            ["3² · 3³ bằng:", ["3⁵", "3⁶", "9⁵"], 0, "Nhân hai lũy thừa cùng cơ số thì cộng số mũ."]
+          ]
+        },
+        "Phương trình và hàm số": {
+          description: "Luyện giải phương trình và thay tọa độ vào hàm số.",
+          questions: [
+            ["2x + 3 = 11 thì x bằng:", ["3", "4", "5"], 1, "2x = 8 nên x = 4."],
+            ["3x − 6 = 0 thì x bằng:", ["−2", "2", "6"], 1, "3x = 6 nên x = 2."],
+            ["x² = 16 có nghiệm:", ["Chỉ 4", "Chỉ −4", "4 và −4"], 2, "Cả 4 và −4 bình phương đều bằng 16."],
+            ["x² − 5x + 6 = 0 có hai nghiệm:", ["1 và 6", "2 và 3", "−2 và −3"], 1, "(x − 2)(x − 3) = 0."],
+            ["Với x + y = 7 và x − y = 1, x bằng:", ["3", "4", "6"], 1, "Cộng hai phương trình: 2x = 8."],
+            ["Hàm y = 2x + 1 đi qua điểm:", ["(1; 3)", "(1; 2)", "(0; 0)"], 0, "Thay x = 1 được y = 3."],
+            ["Với y = x², khi x = −3 thì y bằng:", ["−9", "6", "9"], 2, "(−3)² = 9."],
+            ["Hệ số góc của y = −2x + 5 là:", ["−2", "2", "5"], 0, "Trong y = ax + b, hệ số góc là a."],
+            ["Phương trình x² − 9 = 0 có nghiệm:", ["Chỉ 3", "3 và −3", "Vô nghiệm"], 1, "x² = 9 nên x = ±3."],
+            ["Tổng hai nghiệm của x² − 4x + 3 = 0 là:", ["−4", "3", "4"], 2, "Theo Viète, tổng hai nghiệm là −b/a = 4."]
+          ]
+        }
+      },
+
+      "Ngữ văn": {
+        "Đọc hiểu và biện pháp tu từ": {
+          description: "Luyện đọc đúng yêu cầu và nhận biết cách diễn đạt.",
+          questions: [
+            ["Muốn trả lời nội dung chính của văn bản, nên:", ["Dựa vào toàn văn bản", "Chỉ dựa vào một từ", "Viết chuyện không liên quan"], 0, "Ý chính cần bao quát văn bản."],
+            ["“Cô giáo như mẹ hiền” sử dụng:", ["Nhân hóa", "So sánh", "Điệp ngữ"], 1, "Từ “như” tạo phép so sánh."],
+            ["“Mặt trời thức dậy” sử dụng:", ["Nhân hóa", "So sánh", "Liệt kê"], 0, "Mặt trời được gán hoạt động của con người."],
+            ["Lặp lại một từ hoặc cụm từ để nhấn mạnh là:", ["Điệp ngữ", "So sánh", "Nói giảm"], 0, "Đó là phép điệp ngữ."],
+            ["Khi hỏi tác dụng của biện pháp tu từ, cần:", ["Nêu tác dụng trong ngữ cảnh", "Chỉ nêu tên biện pháp", "Chép lại nguyên đề"], 0, "Cần giải thích biện pháp làm nổi bật điều gì."],
+            ["Thông điệp văn bản thường là:", ["Điều người đọc có thể suy ngẫm, rút ra", "Số dòng của văn bản", "Tên của mọi nhân vật"], 0, "Thông điệp là ý nghĩa gợi ra cho người đọc."],
+            ["Tìm thông tin cụ thể trong văn bản nên:", ["Đọc đoạn liên quan", "Đoán tùy ý", "Bỏ qua từ khóa"], 0, "Cần xác định chi tiết trong đoạn liên quan."],
+            ["“Bạn ấy chạy nhanh như gió” sử dụng:", ["So sánh", "Nhân hóa", "Điệp ngữ"], 0, "So sánh tốc độ chạy với gió."],
+            ["Khi trích dẫn văn bản, cần:", ["Trích đúng chi tiết", "Tự đổi nội dung", "Không cần liên quan câu hỏi"], 0, "Dẫn chứng phải chính xác và phù hợp."],
+            ["Nhan đề thường giúp người đọc:", ["Gợi định hướng về nội dung", "Biết chắc mọi đáp án", "Bỏ qua văn bản"], 0, "Nhan đề góp phần gợi chủ đề văn bản."]
+          ]
+        },
+        "Viết đoạn và nghị luận": {
+          description: "Ôn luận điểm, dẫn chứng và cách triển khai bài viết.",
+          questions: [
+            ["Luận điểm là:", ["Ý kiến chính cần làm rõ", "Lỗi chính tả", "Tên một nhân vật"], 0, "Luận điểm là ý chính được trình bày và bảo vệ."],
+            ["Dẫn chứng phù hợp giúp:", ["Làm rõ luận điểm", "Thay toàn bộ lập luận", "Bài viết dài một cách vô ích"], 0, "Dẫn chứng tăng sức thuyết phục."],
+            ["Mở bài nghị luận thường:", ["Giới thiệu vấn đề", "Chép nguyên thân bài", "Đưa ý không liên quan"], 0, "Mở bài dẫn vào vấn đề cần nghị luận."],
+            ["Kết bài thường:", ["Khép lại, khẳng định vấn đề", "Bắt đầu một chủ đề khác", "Chỉ lặp lại từng chữ của mở bài"], 0, "Kết bài tổng kết nội dung chính."],
+            ["Một đoạn văn mạch lạc cần:", ["Các câu liên kết với nhau", "Mỗi câu nói một chuyện", "Không có ý chính"], 0, "Các câu cần cùng hướng về chủ đề."],
+            ["Câu chủ đề có tác dụng:", ["Nêu ý chính của đoạn", "Thay mọi dẫn chứng", "Ghi số trang"], 0, "Câu chủ đề cho biết nội dung trọng tâm."],
+            ["Phân tích nhân vật văn học cần dựa vào:", ["Chi tiết trong tác phẩm", "Suy đoán tùy ý", "Chỉ tên nhân vật"], 0, "Nhận xét cần có căn cứ từ tác phẩm."],
+            ["Lập dàn ý trước khi viết giúp:", ["Sắp xếp các ý", "Bỏ qua đề bài", "Không cần kiểm tra bài"], 0, "Dàn ý giúp bài viết có trình tự."],
+            ["Khi đưa dẫn chứng, nên:", ["Giải thích liên hệ với luận điểm", "Đưa ra rồi bỏ đó", "Dùng dẫn chứng không liên quan"], 0, "Cần phân tích để thấy dẫn chứng hỗ trợ luận điểm."],
+            ["Trước khi nộp bài, nên:", ["Đọc lại và sửa lỗi", "Không xem lại", "Xóa hết kết bài"], 0, "Đọc lại giúp phát hiện lỗi diễn đạt và chính tả."]
+          ]
+        }
+      },
+
+      "Tiếng Anh": {
+        "Các thì và cấu trúc câu": {
+          description: "Ôn hiện tại đơn, quá khứ đơn, câu bị động và câu điều kiện.",
+          questions: [
+            ["She ___ to school every day.", ["go", "goes", "going"], 1, "She đi với goes ở hiện tại đơn."],
+            ["They ___ football yesterday.", ["play", "played", "plays"], 1, "Yesterday gợi thì quá khứ đơn."],
+            ["There ___ two books on the table.", ["is", "are", "am"], 1, "Two books là số nhiều."],
+            ["He ___ watching TV now.", ["is", "are", "am"], 0, "He đi với is ở hiện tại tiếp diễn."],
+            ["Quá khứ đơn của “go” là:", ["goed", "went", "gone"], 1, "Go → went."],
+            ["If it rains, I ___ at home.", ["will stay", "stayed", "staying"], 0, "Câu điều kiện loại 1 dùng will + động từ ở mệnh đề chính."],
+            ["The room ___ every day.", ["clean", "is cleaned", "cleaned"], 1, "Hiện tại đơn bị động: is + quá khứ phân từ."],
+            ["She ___ her homework last night.", ["does", "did", "do"], 1, "Last night gợi thì quá khứ đơn."],
+            ["He ___ like coffee.", ["don't", "doesn't", "isn't"], 1, "He dùng doesn't + động từ nguyên mẫu."],
+            ["We ___ studying English now.", ["am", "is", "are"], 2, "We đi với are."]
+          ]
+        },
+        "Từ vựng và đọc hiểu": {
+          description: "Ôn từ theo chủ đề và cách tìm ý trong đoạn đọc.",
+          questions: [
+            ["“Environment” nghĩa là:", ["Môi trường", "Kinh nghiệm", "Bài tập"], 0, "Environment nghĩa là môi trường."],
+            ["“Healthy” nghĩa là:", ["Khỏe mạnh", "Ồn ào", "Đắt đỏ"], 0, "Healthy nghĩa là khỏe mạnh."],
+            ["“Library” nghĩa là:", ["Thư viện", "Bệnh viện", "Sân bay"], 0, "Library nghĩa là thư viện."],
+            ["“Recycle” nghĩa là:", ["Tái chế", "Lãng phí", "Mua sắm"], 0, "Recycle nghĩa là tái chế."],
+            ["“Main idea” nghĩa là:", ["Ý chính", "Ngày tháng", "Tên tác giả"], 0, "Main idea là ý chính của đoạn."],
+            ["Muốn tìm ngày tháng trong bài đọc, nên:", ["Đọc quét để tìm thông tin", "Bỏ qua bài đọc", "Đoán bất kỳ"], 0, "Đọc quét giúp tìm chi tiết cụ thể."],
+            ["“Improve” nghĩa là:", ["Cải thiện", "Lãng quên", "Từ chối"], 0, "Improve nghĩa là cải thiện."],
+            ["“Pollution” nghĩa là:", ["Ô nhiễm", "Thời tiết", "Giải trí"], 0, "Pollution nghĩa là ô nhiễm."],
+            ["Khi gặp từ mới trong bài đọc, trước tiên có thể:", ["Đoán nghĩa từ ngữ cảnh", "Bỏ luôn cả bài", "Chọn đáp án ngẫu nhiên"], 0, "Các câu xung quanh có thể gợi nghĩa của từ."],
+            ["“Because” thường dùng để nêu:", ["Lý do", "Sự đối lập", "Thời gian trong tương lai"], 0, "Because dùng để giới thiệu nguyên nhân."]
+          ]
+        }
+      }
+    };
+
+    const subjectSelect = document.getElementById("subject");
+    const topicSelect = document.getElementById("topic");
+    const questionsBox = document.getElementById("questions");
+    const result = document.getElementById("result");
+
+    Object.keys(data).forEach(subject => {
+      const option = document.createElement("option");
+      option.value = subject;
+      option.textContent = subject;
+      subjectSelect.appendChild(option);
+    });
+
+    function renderTopics() {
+      topicSelect.replaceChildren();
+      Object.keys(data[subjectSelect.value]).forEach(topic => {
+        const option = document.createElement("option");
+        option.value = topic;
+        option.textContent = topic;
+        topicSelect.appendChild(option);
+      });
+      renderQuestions();
+    }
+
+    function renderQuestions() {
+      const selected = data[subjectSelect.value][topicSelect.value];
+      if (!selected) return;
+
+      questionsBox.replaceChildren();
+      result.textContent = "";
+      document.getElementById("quizTitle").textContent = topicSelect.value;
+      document.getElementById("topicDescription").textContent = selected.description;
+
+      selected.questions.forEach((question, index) => {
+        const box = document.createElement("div");
+        box.className = "question";
+
+        const title = document.createElement("strong");
+        title.textContent = `${index + 1}. ${question[0]}`;
+        box.appendChild(title);
+
+        question[1].forEach((answer, answerIndex) => {
+          const label = document.createElement("label");
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `question-${index}`;
+          radio.value = answerIndex;
+          label.append(radio, ` ${answer}`);
+          box.appendChild(label);
+        });
+
+        questionsBox.appendChild(box);
+      });
+    }
+
+    document.getElementById("grade").addEventListener("click", () => {
+      const selected = data[subjectSelect.value][topicSelect.value];
+      let correct = 0;
+      let answered = 0;
+
+      selected.questions.forEach((question, index) => {
+        const box = questionsBox.children[index];
+        const choice = box.querySelector('input[type="radio"]:checked');
+        box.classList.remove("correct", "incorrect");
+        box.querySelectorAll(".explain").forEach(item => item.remove());
+
+        if (choice) answered++;
+        if (choice && Number(choice.value) === question[2]) {
+          correct++;
+          // Kích hoạt lại hiệu ứng khi chấm bài lần nữa.
+          void box.offsetWidth;
+          box.classList.add("correct");
+        } else {
+          box.classList.add("incorrect");
+          const explanation = document.createElement("p");
+          explanation.className = "explain";
+          explanation.textContent =
+            `Đáp án đúng: ${question[1][question[2]]}. ${question[3]}`;
+          box.appendChild(explanation);
+        }
+      });
+
+      result.textContent =
+        `Bạn đã làm ${answered}/10 câu, đúng ${correct}/10 câu. ` +
+        (correct === 10 ? "Bạn đã đúng tất cả!" : "Xem giải thích ở các câu màu đỏ nhé.");
+      result.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    subjectSelect.addEventListener("change", renderTopics);
+    topicSelect.addEventListener("change", renderQuestions);
+    renderTopics();
+  </script>
+</body>
+</html>
