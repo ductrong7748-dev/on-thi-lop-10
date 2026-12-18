@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đề luyện Toán 9 – Học kì I</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f7ff; color: #243047; font: 16px/1.6 Arial, sans-serif; }
+    header { background: #3456c9; color: white; padding: 26px 18px; }
+    .wrap { max-width: 850px; margin: auto; padding: 0 18px; }
+    header a { color: white; }
+    h1 { margin: 10px 0 4px; font-size: 1.8rem; }
+    h2 { color: #172554; }
+    .card { background: white; border: 1px solid #dce4f2; border-radius: 14px; padding: 18px; margin: 16px 0; }
+    .question { border-top: 1px solid #e2e8f0; padding: 16px 0; }
+    .question:first-child { border-top: 0; }
+    .question label { display: block; padding: 5px 0; }
+    textarea { width: 100%; min-height: 105px; padding: 10px; font: inherit; border: 1px solid #b9c7df; border-radius: 8px; }
+    select { padding: 9px; font: inherit; border: 1px solid #b9c7df; border-radius: 8px; }
+    button { padding: 11px 16px; border: 0; border-radius: 9px; background: #3456c9; color: white; font: inherit; cursor: pointer; }
+    .correct { background: #e8fff0; }
+    .incorrect { background: #fff0ee; }
+    .muted { color: #62718a; }
+    .answer { background: #eef4ff; padding: 12px; border-radius: 8px; white-space: pre-wrap; }
+    [hidden] { display: none !important; }
+    main { padding-top: 10px !important; padding-bottom: 30px !important; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="index.html">← Về trang chủ</a>
+    <h1>Đề luyện Toán 9 – Cuối học kì I</h1>
+    <div>90 phút · 10 điểm · Theo ma trận năm học 2026–2027 do bạn cung cấp</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="card">
+    <strong>Thời gian còn lại: <span id="clock">90:00</span></strong>
+    <p class="muted">Đây là đề luyện tự biên soạn theo chủ đề và tỉ lệ điểm của ma trận, không phải đề chính thức. Phần tự luận cần bạn đối chiếu đáp án và tự đánh giá.</p>
+  </div>
+
+  <section class="card">
+    <h2>Phần A · Trắc nghiệm – 3 điểm</h2>
+    <p>8 câu chọn đáp án đúng (mỗi câu 0,25 điểm); câu 9 gồm 4 ý đúng/sai (mỗi ý 0,25 điểm).</p>
+    <div id="multipleChoice"></div>
+    <div id="trueFalse"></div>
+  </section>
+
+  <section class="card">
+    <h2>Phần B · Tự luận – 7 điểm</h2>
+    <div id="written"></div>
+  </section>
+
+  <button id="grade" type="button">Chấm trắc nghiệm và xem đáp án tự luận</button>
+  <section id="result" class="card" hidden aria-live="polite"></section>
+</main>
+
+<script>
+  const multipleChoice = [
+    ["Câu 1. Cặp số nào là nghiệm của 2x + y = 7?",
+      ["(1; 3)", "(2; 3)", "(3; 2)", "(0; 5)"], 1,
+      "2·2 + 3 = 7."],
+    ["Câu 2. Hệ x + y = 5; x − y = 1 có nghiệm là:",
+      ["(2; 3)", "(3; 2)", "(4; 1)", "(1; 4)"], 1,
+      "Cộng hai phương trình: 2x = 6, suy ra x = 3 và y = 2."],
+    ["Câu 3. Nếu x < 3 thì kết luận nào đúng?",
+      ["−2x < −6", "−2x > −6", "−2x = −6", "x > 3"], 1,
+      "Nhân bất đẳng thức với −2 phải đổi chiều."],
+    ["Câu 4. Nghiệm của bất phương trình x − 2 > 0 là:",
+      ["x > 2", "x < 2", "x ≥ 2", "x = 2"], 0,
+      "Cộng 2 vào hai vế được x > 2."],
+    ["Câu 5. Căn bậc hai số học của 49 là:",
+      ["−7", "±7", "7", "49"], 2,
+      "Căn bậc hai số học là số không âm: √49 = 7."],
+    ["Câu 6. √(3²) bằng:",
+      ["−3", "3", "9", "±3"], 1,
+      "√(a²) = |a|, nên √(3²) = 3."],
+    ["Câu 7. Trong tam giác vuông, góc nhọn α có cạnh đối bằng 3 và cạnh huyền bằng 5. sin α bằng:",
+      ["3/5", "4/5", "5/3", "3/4"], 0,
+      "sin α = cạnh đối / cạnh huyền = 3/5."],
+    ["Câu 8. Tiếp tuyến của đường tròn tại A:",
+      ["Song song với bán kính OA", "Vuông góc với bán kính OA",
+       "Đi qua tâm O", "Cắt đường tròn tại hai điểm"], 1,
+      "Tiếp tuyến tại A vuông góc với bán kính OA."]
+  ];
+
+  const trueFalse = [
+    ["Câu 9a. Tam giác ABC vuông tại A, AB = 6, AC = 8, BC = 10. sin B = 4/5.", true,
+      "sin B = AC/BC = 8/10 = 4/5."],
+    ["Câu 9b. Với tam giác trên, cos B = 3/5.", true,
+      "cos B = AB/BC = 6/10 = 3/5."],
+    ["Câu 9c. Với tam giác trên, AB = BC·sin B.", false,
+      "BC·sin B = AC = 8, không phải AB = 6."],
+    ["Câu 9d. Với tam giác trên, tan B = 4/3.", true,
+      "tan B = AC/AB = 8/6 = 4/3."]
+  ];
+
+  const written = [
+    {
+      title: "Bài 1a · 1 điểm",
+      prompt: "Giải hệ phương trình: x + y = 5; 2x − y = 4.",
+      answer: "Cộng hai phương trình: 3x = 9 ⇒ x = 3. Thay vào x + y = 5 ⇒ y = 2. Vậy (x; y) = (3; 2).",
+      max: 1
+    },
+    {
+      title: "Bài 1b · 1 điểm",
+      prompt: "Hai quyển vở và ba chiếc bút giá 27 nghìn đồng; ba quyển vở và hai chiếc bút giá 28 nghìn đồng. Tính giá mỗi loại.",
+      answer: "Gọi x là giá một quyển vở, y là giá một chiếc bút (nghìn đồng). Lập hệ 2x + 3y = 27; 3x + 2y = 28. Giải được x = 6, y = 5. Vở 6 nghìn đồng, bút 5 nghìn đồng.",
+      max: 1
+    },
+    {
+      title: "Bài 2a · 0,5 điểm",
+      prompt: "Tính √144.",
+      answer: "√144 = 12 vì 12² = 144 và 12 ≥ 0.",
+      max: 0.5
+    },
+    {
+      title: "Bài 2b · 1,5 điểm",
+      prompt: "Rút gọn A = √50 − √8 + 2√18.",
+      answer: "√50 = 5√2; √8 = 2√2; √18 = 3√2. Do đó A = 5√2 − 2√2 + 6√2 = 9√2.",
+      max: 1.5
+    },
+    {
+      title: "Bài 3 · 1,5 điểm",
+      prompt: "Hình tròn bán kính 6 cm có hình quạt với góc ở tâm 60°. Tính độ dài cung và diện tích hình quạt.",
+      answer: "Độ dài cung: l = (60/360)·2π·6 = 2π cm. Diện tích hình quạt: S = (60/360)·π·6² = 6π cm².",
+      max: 1.5
+    },
+    {
+      title: "Bài 4a · 1 điểm",
+      prompt: "Cho đường tròn tâm O bán kính 5 cm. Từ A ngoài đường tròn, OA = 13 cm; kẻ hai tiếp tuyến AB và AC (B, C là tiếp điểm). Tính AB và AC.",
+      answer: "OB ⟂ AB nên tam giác OBA vuông tại B. AB = √(OA² − OB²) = √(13² − 5²) = 12 cm. Hai tiếp tuyến từ A có AB = AC, nên AC = 12 cm.",
+      max: 1
+    },
+    {
+      title: "Bài 4b · 0,5 điểm",
+      prompt: "Với hình ở Bài 4a, chứng minh OA vuông góc với BC.",
+      answer: "OB = OC (bán kính), AB = AC (hai tiếp tuyến cắt nhau), OA chung. Hai tam giác OBA và OCA bằng nhau, suy ra OA là đường trung trực của BC; do đó OA ⟂ BC.",
+      max: 0.5
+    }
+  ];
+
+  const mcBox = document.getElementById("multipleChoice");
+  multipleChoice.forEach((item, i) => {
+    const block = document.createElement("div");
+    block.className = "question";
+    const heading = document.createElement("strong");
+    heading.textContent = item[0];
+    block.appendChild(heading);
+    item[1].forEach((option, j) => {
+      const label = document.createElement("label");
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = `mc${i}`;
+      radio.value = j;
+      label.append(radio, ` ${option}`);
+      block.appendChild(label);
+    });
+    mcBox.appendChild(block);
+  });
+
+  const tfBox = document.getElementById("trueFalse");
+  trueFalse.forEach((item, i) => {
+    const block = document.createElement("div");
+    block.className = "question";
+    const heading = document.createElement("strong");
+    heading.textContent = item[0];
+    block.appendChild(heading);
+    ["Đúng", "Sai"].forEach((option, j) => {
+      const label = document.createElement("label");
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = `tf${i}`;
+      radio.value = j === 0 ? "true" : "false";
+      label.append(radio, ` ${option}`);
+      block.appendChild(label);
+    });
+    tfBox.appendChild(block);
+  });
+
+  const writtenBox = document.getElementById("written");
+  written.forEach((item, i) => {
+    const block = document.createElement("div");
+    block.className = "question";
+    const heading = document.createElement("strong");
+    heading.textContent = `${item.title}: ${item.prompt}`;
+    const textarea = document.createElement("textarea");
+    textarea.setAttribute("aria-label", `Bài làm ${item.title}`);
+    textarea.placeholder = "Viết cách giải của bạn ở đây...";
+    const answer = document.createElement("p");
+    answer.className = "answer";
+    answer.textContent = `Gợi ý đáp án:\n${item.answer}`;
+    answer.hidden = true;
+    const label = document.createElement("label");
+    label.textContent = `Tự đánh giá (tối đa ${item.max} điểm): `;
+    label.hidden = true;
+    const select = document.createElement("select");
+    for (let score = 0; score <= item.max * 2; score++) {
+      const option = document.createElement("option");
+      option.value = score / 2;
+      option.textContent = `${score / 2} điểm`;
+      select.appendChild(option);
+    }
+    label.appendChild(select);
+    select.addEventListener("change", updateTotal);
+    block.append(heading, textarea, answer, label);
+    writtenBox.appendChild(block);
+    item.answerElement = answer;
+    item.scoreLabel = label;
+    item.scoreSelect = select;
+  });
+
+  const result = document.getElementById("result");
+  let mcScore = 0;
+
+  function updateTotal() {
+    const selfScore = written.reduce(
+      (sum, item) => sum + Number(item.scoreSelect.value), 0
+    );
+    result.textContent =
+      `Trắc nghiệm: ${mcScore}/3 điểm. Tự luận tự đánh giá: ${selfScore}/7 điểm. ` +
+      `Tổng tham khảo: ${mcScore + selfScore}/10 điểm.`;
+  }
+
+  document.getElementById("grade").addEventListener("click", () => {
+    mcScore = 0;
+    multipleChoice.forEach((item, i) => {
+      const block = mcBox.children[i];
+      const choice = block.querySelector('input:checked');
+      const correct = choice && Number(choice.value) === item[2];
+      block.classList.toggle("correct", Boolean(correct));
+      block.classList.toggle("incorrect", !correct);
+      if (correct) mcScore += 0.25;
+    });
+    trueFalse.forEach((item, i) => {
+      const block = tfBox.children[i];
+      const choice = block.querySelector('input:checked');
+      const correct = choice && (choice.value === "true") === item[1];
+      block.classList.toggle("correct", Boolean(correct));
+      block.classList.toggle("incorrect", !correct);
+      if (correct) mcScore += 0.25;
+    });
+
+    written.forEach(item => {
+      item.answerElement.hidden = false;
+      item.scoreLabel.hidden = false;
+    });
+    result.hidden = false;
+    updateTotal();
+    result.scrollIntoView({ behavior: "smooth" });
+  });
+
+  const started = Date.now();
+  const clock = document.getElementById("clock");
+  function tick() {
+    const remaining = Math.max(0, 90 * 60 - Math.floor((Date.now() - started) / 1000));
+    clock.textContent =
+      `${String(Math.floor(remaining / 60)).padStart(2, "0")}:` +
+      `${String(remaining % 60).padStart(2, "0")}`;
+  }
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
