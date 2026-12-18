@@ -296,15 +296,19 @@
         }
       });
 
-      result.textContent =const subjectIndex = subjectSelect.selectedIndex;
-const topicIndex = topicSelect.selectedIndex;
-window.quizBoardResult = answered === selected.questions.length ? {
-  board: `leaderboard_topic/${subjectIndex}-${topicIndex}/scores`,
-  score: Math.round(correct * 100 / selected.questions.length)
-} : null;
-window.dispatchEvent(new Event("quizboard:graded"));
-        `Bạn đã làm ${answered}/10 câu, đúng ${correct}/10 câu. ` +
-        (correct === 10 ? "Bạn đã đúng tất cả!" : "Xem giải thích ở các câu màu đỏ nhé.");
+    const subjectIndex = subjectSelect.selectedIndex;
+    const topicIndex = topicSelect.selectedIndex;
+    window.quizBoardResult = answered === selected.questions.length ? {
+      board: `leaderboard_topic/${subjectIndex}-${topicIndex}/scores`,
+      score: Math.round(correct * 100 / selected.questions.length)
+    } : null;
+    window.dispatchEvent(new Event("quizboard:graded"));
+
+    result.textContent =
+      `Bạn đã làm ${answered}/10 câu, đúng ${correct}/10 câu. ` +
+      (correct === 10
+        ? "Bạn đã đúng tất cả!"
+        : "Xem giải thích ở các câu màu đỏ nhé.");
       result.scrollIntoView({ behavior: "smooth", block: "center" });
     });
 
