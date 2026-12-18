@@ -579,7 +579,31 @@ extraQuestions["Trung bình"].push(
 
   // Tiếng Anh – Trung bình
   ["Tiếng Anh", "This is the school ___ I studied.", ["who", "where", "which"], 1, "Where chỉ địa điểm trong mệnh đề quan hệ."],
-  ["Tiếng Anh", "She has worked here ___ five
+  ["Tiếng Anh", "She has worked here ___ five years.", ["since", "for", "at"], 1, "For đi với khoảng thời gian: five years."],
+["Tiếng Anh", "The windows ___ every morning.", ["clean", "are cleaned", "were cleaned"], 1, "Every morning gợi hiện tại đơn; bị động số nhiều là are cleaned."],
+["Tiếng Anh", "He is not old enough ___ a motorbike.", ["ride", "to ride", "riding"], 1, "Cấu trúc: old enough to do something."],
+["Tiếng Anh", "If you don't hurry, you ___ the bus.", ["miss", "will miss", "missed"], 1, "Điều kiện loại 1: mệnh đề chính dùng will + động từ."]
+);
+
+extraQuestions["Khó"].push(
+["Toán", "Nếu x − y = 4 và xy = 3 thì x² + y² bằng:", ["10", "22", "28"], 1, "(x − y)² + 2xy = 16 + 6 = 22."],
+["Toán", "Phương trình x² − (m + 2)x + 2m = 0 luôn có một nghiệm là:", ["1", "2", "m + 2"], 1, "Thay x = 2 được 4 − 2(m + 2) + 2m = 0."],
+["Toán", "y = (m − 3)x + 2 song song với y = 4x − 1 khi:", ["m = 1", "m = 7", "m = −1"], 1, "Hai hệ số góc bằng nhau: m − 3 = 4 nên m = 7."],
+["Toán", "Nếu x₁, x₂ là nghiệm x² − 4x + 1 = 0 thì (x₁ − x₂)² bằng:", ["12", "14", "16"], 0, "(x₁ + x₂)² − 4x₁x₂ = 16 − 4 = 12."],
+["Toán", "Từ A ngoài đường tròn, AB là tiếp tuyến; OA = 10 cm, OB = 6 cm. AB bằng:", ["4 cm", "8 cm", "√136 cm"], 1, "AB = √(OA² − OB²) = √(100 − 36) = 8 cm."],
+
+["Ngữ văn", "“Tiếng ve gọi mùa hè về” gợi tác dụng nổi bật nào?", ["Làm âm thanh sống động như có chủ ý gọi mời", "Cho biết số lượng ve", "Nêu thời gian chính xác"], 0, "“Gọi” nhân hóa tiếng ve, làm hình ảnh sống động."],
+["Ngữ văn", "Đoạn nêu “Thất bại giúp ta trưởng thành” nhưng chỉ kể thành tích mắc lỗi gì?", ["Dẫn chứng chưa làm rõ luận điểm", "Thiếu tên tác giả", "Câu quá ngắn"], 0, "Thành tích không trực tiếp làm rõ vai trò của thất bại."],
+["Ngữ văn", "Khi có hai cách hiểu hình ảnh thơ, cách phân tích thuyết phục hơn là:", ["Dựa vào từ ngữ và ngữ cảnh", "Khẳng định tùy ý", "Bỏ qua toàn bài"], 0, "Cách hiểu cần có căn cứ từ văn bản."],
+["Ngữ văn", "“Dù đường xa, chúng em vẫn đến trường đúng giờ” thể hiện quan hệ:", ["Nhượng bộ", "Nguyên nhân – kết quả", "Liệt kê"], 0, "“Dù... vẫn...” thể hiện quan hệ nhượng bộ."],
+["Ngữ văn", "Kết bài chỉ lặp nguyên văn mở bài thường hạn chế ở điểm nào?", ["Chưa khái quát điều rút ra sau lập luận", "Thiếu số trang", "Có quá nhiều nhân vật"], 0, "Kết bài nên tổng kết ý sau phần phân tích."],
+
+["Tiếng Anh", "The more you practise, ___ you become.", ["the confident", "the more confident", "more confident"], 1, "Cấu trúc so sánh kép: The more..., the more..."],
+["Tiếng Anh", "She wishes she ___ more time to read.", ["has", "had", "will have"], 1, "Điều ước trái hiện tại dùng quá khứ đơn: had."],
+["Tiếng Anh", "The teacher asked us ___ quiet.", ["be", "to be", "being"], 1, "Cấu trúc: ask someone to do something."],
+["Tiếng Anh", "Not only my friends but also my brother ___ interested in science.", ["are", "is", "were"], 1, "Động từ hòa hợp với chủ ngữ gần nhất: my brother → is."],
+["Tiếng Anh", "If he ___ earlier, he wouldn't have missed the train.", ["left", "had left", "would leave"], 1, "Điều kiện loại 3: If + had + quá khứ phân từ."]
+);
   let currentQuestions = [];
 
   function showQuestions() {
