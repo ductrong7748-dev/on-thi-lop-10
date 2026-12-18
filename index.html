@@ -3,170 +3,185 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ôn thi vào lớp 10 – Góc học tập</title>
+  <title>Góc học tập – Ôn thi vào lớp 10</title>
   <style>
+    :root {
+      --blue: #3456c9;
+      --dark: #172554;
+      --bg: #f4f7ff;
+      --border: #dce4f2;
+      --green: #168655;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: Arial, sans-serif; background: #f4f7ff; color: #243047; line-height: 1.6; }
-    header { background: #3456c9; color: white; padding: 32px 18px; }
-    header h1 { margin: 0; }
-    .wrap { max-width: 900px; margin: auto; padding: 0 18px; }
-    nav { display: flex; gap: 8px; flex-wrap: wrap; padding: 20px 0; }
-    button { border: 0; border-radius: 9px; padding: 10px 14px; cursor: pointer; font-size: 15px; }
-    nav button { background: white; color: #2543a8; }
-    nav button.active, .primary { background: #3456c9; color: white; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      color: #243047;
+      background: var(--bg);
+    }
+    header {
+      background: linear-gradient(120deg, #2441a8, #6382ed);
+      color: white;
+      padding: 34px 18px;
+    }
+    .wrap { max-width: 1000px; margin: auto; padding: 0 18px; }
+    h1 { margin: 0 0 6px; font-size: 2rem; }
+    h2, h3 { color: var(--dark); }
+    h2 { margin-top: 0; }
+    header p { margin: 0; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 20px 0;
+    }
+    button, .nav-link {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font: inherit;
+      cursor: pointer;
+    }
+    nav button, .nav-link {
+      background: white;
+      color: #2543a8;
+      text-decoration: none;
+      border: 1px solid var(--border);
+    }
+    nav button.active, .primary {
+      background: var(--blue);
+      color: white;
+    }
     .panel { display: none; }
     .panel.active { display: block; }
-    .card { background: white; border-radius: 14px; padding: 20px; margin-bottom: 14px; box-shadow: 0 3px 12px #192a6114; }
-    h2, h3 { color: #172554; margin-top: 0; }
-    .tag { color: #3456c9; font-weight: bold; }
+    .card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 12px #192a6110;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 14px;
+    }
+    .grid .card { margin-bottom: 0; }
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: #eaf0ff;
+      color: #294bb6;
+      font-size: .85rem;
+      font-weight: bold;
+    }
     .muted { color: #64748b; }
-    .progress { background: #e2e8f0; height: 12px; border-radius: 12px; overflow: hidden; }
-    #bar { background: #2ca876; width: 0; height: 100%; }
-    .question { border-bottom: 1px solid #e2e8f0; padding: 14px 0; }
-    .question label { display: block; margin: 6px 0; }
-    textarea { width: 100%; min-height: 140px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 9px; font: inherit; }
-    footer { text-align: center; padding: 30px; color: #64748b; }
+    .progress {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    #bar { height: 100%; width: 0; background: #2ca876; }
+    .topic-actions { margin-top: 14px; }
+    .question {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      margin: 12px 0;
+      position: relative;
+    }
+    .question label { display: block; margin: 7px 0; cursor: pointer; }
+    .question.correct {
+      background: #e9fff1;
+      border-color: #29a66b;
+      animation: pop .5s ease;
+    }
+    .question.incorrect {
+      background: #fff2f1;
+      border-color: #e99189;
+    }
+    @keyframes pop {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.025); }
+    }
+    .spark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f4b624;
+      pointer-events: none;
+      animation: sparkle .7s ease-out forwards;
+    }
+    @keyframes sparkle {
+      to {
+        opacity: 0;
+        transform: translate(var(--x), var(--y)) scale(0);
+      }
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font: inherit;
+    }
+    textarea { min-height: 140px; resize: vertical; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .filter-row button { background: #e5ebfb; color: var(--dark); }
+    .filter-row button.active { background: var(--blue); color: white; }
+    #boardList li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+    footer { text-align: center; padding: 30px 18px; color: #64748b; }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap">
       <h1>Góc học tập lớp 9</h1>
-      <p>Ôn tập từng ngày để chuẩn bị vào lớp 10</p>
+      <p>Học chuyên đề · Luyện câu hỏi · Theo dõi tiến độ · Thi đua cùng bạn bè</p>
     </div>
   </header>
 
   <main class="wrap">
-    <nav>
+    <nav aria-label="Điều hướng">
       <button class="active" data-tab="home">Trang chủ</button>
       <button data-tab="topics">Chuyên đề</button>
       <button data-tab="quiz">Luyện tập</button>
       <button data-tab="plan">Kế hoạch</button>
+      <button data-tab="leaderboard">BXH</button>
     </nav>
 
     <section id="home" class="panel active">
       <div class="card">
         <h2>Chào mừng bạn!</h2>
-        <p>Web hỗ trợ học sinh tại Lạng Sơn ôn kiến thức lớp 9. Chọn chuyên đề để học, làm bài luyện tập và ghi lại kế hoạch của mình.</p>
-        <strong>Tiến độ: <span id="count">0/9</span> chuyên đề</strong>
-        <div class="progress"><div id="bar"></div></div>
+        <p>Ôn tập kiến thức lớp 8–9 theo từng phần, làm bài rồi xem kết quả của mình trên bảng xếp hạng chung.</p>
+        <strong>Đã học: <span id="count">0/18</span> chuyên đề</strong>
+        <div class="progress" aria-label="Tiến độ học tập"><div id="bar"></div></div>
       </div>
-      <div class="card">
-        <p class="muted">Đây là nội dung ôn tập tham khảo, không phải thông báo về môn thi hay cấu trúc đề chính thức của Lạng Sơn.</p>
+      <div class="grid">
+        <div class="card"><span class="tag">Toán</span><h3>6 chuyên đề</h3><p>Đại số, hàm số và hình học.</p></div>
+        <div class="card"><span class="tag">Ngữ văn</span><h3>6 chuyên đề</h3><p>Đọc hiểu, tiếng Việt và viết bài.</p></div>
+        <div class="card"><span class="tag">Tiếng Anh</span><h3>6 chuyên đề</h3><p>Ngữ pháp, từ vựng và đọc hiểu.</p></div>
       </div>
+      <p class="muted">Đây là nội dung ôn tập tham khảo, không phải thông báo về môn thi hoặc cấu trúc đề chính thức của Lạng Sơn.</p>
     </section>
 
     <section id="topics" class="panel">
       <h2>Chuyên đề ôn tập</h2>
-      <div id="topicList"></div>
+      <div class="filter-row" id="topicFilters">
+        <button class="active" data-subject="Tất cả">Tất cả</button>
+        <button data-subject="Toán">Toán</button>
+        <button data-subject="Ngữ văn">Ngữ văn</button>
+        <button data-subject="Tiếng Anh">Tiếng Anh</button>
+      </div>
+      <div class="grid" id="topicList"></div>
     </section>
 
     <section id="quiz" class="panel">
       <div class="card">
-        <h2>Luyện tập nhanh</h2>
-        <div id="questions"></div>
-        <button class="primary" id="grade">Chấm bài</button>
-        <p id="result" aria-live="polite"></p>
-      </div>
-    </section>
-
-    <section id="plan" class="panel">
-      <div class="card">
-        <h2>Kế hoạch học tập</h2>
-        <p>Ghi lịch ôn hoặc những phần bạn cần học lại:</p>
-        <textarea id="notes" placeholder="Ví dụ: Thứ Hai ôn phương trình..."></textarea>
-        <p class="muted">Ghi chú được lưu trên trình duyệt của thiết bị này.</p>
-      </div>
-    </section>
-  </main>
-
-  <footer>Góc học tập · Ôn thi vào lớp 10</footer>
-
-  <script>
-    const topics = [
-      ["Toán", "Biến đổi biểu thức", "Ôn hằng đẳng thức và rút gọn biểu thức."],
-      ["Toán", "Phương trình", "Luyện giải phương trình và kiểm tra nghiệm."],
-      ["Toán", "Hình học", "Ôn tam giác, đường tròn và chứng minh."],
-      ["Ngữ văn", "Đọc hiểu", "Tìm nội dung chính và nhận biết biện pháp tu từ."],
-      ["Ngữ văn", "Nghị luận xã hội", "Luyện lập luận và đưa dẫn chứng."],
-      ["Ngữ văn", "Nghị luận văn học", "Lập dàn ý và phân tích chi tiết."],
-      ["Tiếng Anh", "Ngữ pháp", "Ôn các thì và cấu trúc câu cơ bản."],
-      ["Tiếng Anh", "Từ vựng", "Học từ theo chủ đề và đặt câu."],
-      ["Tiếng Anh", "Đọc hiểu", "Tìm ý chính và thông tin trong đoạn văn."]
-    ];
-
-    const completed = JSON.parse(localStorage.getItem("completedTopics") || "[]");
-    const topicList = document.getElementById("topicList");
-
-    function updateProgress() {
-      document.getElementById("count").textContent = completed.length + "/" + topics.length;
-      document.getElementById("bar").style.width = (completed.length / topics.length * 100) + "%";
-    }
-
-    topics.forEach((topic, i) => {
-      const card = document.createElement("div");
-      card.className = "card";
-      card.innerHTML = `<span class="tag">${topic[0]}</span><h3>${topic[1]}</h3><p>${topic[2]}</p>
-        <label><input type="checkbox" ${completed.includes(i) ? "checked" : ""}> Đã học</label>`;
-      card.querySelector("input").addEventListener("change", e => {
-        if (e.target.checked) completed.push(i);
-        else completed.splice(completed.indexOf(i), 1);
-        localStorage.setItem("completedTopics", JSON.stringify(completed));
-        updateProgress();
-      });
-      topicList.appendChild(card);
-    });
-    updateProgress();
-
-    const quiz = [
-      ["2x + 3 = 11. x bằng bao nhiêu?", ["3", "4", "5"], 1, "2x = 8 nên x = 4."],
-      ["(a + b)² bằng:", ["a² + b²", "a² + 2ab + b²", "a² - 2ab + b²"], 1, "(a + b)² = a² + 2ab + b²."],
-      ["Dẫn chứng trong bài nghị luận giúp:", ["Làm rõ luận điểm", "Thay thế luận điểm", "Kéo dài bài"], 0, "Dẫn chứng làm rõ và tăng sức thuyết phục cho luận điểm."],
-      ["She ___ to school every day.", ["go", "goes", "going"], 1, "She đi với goes ở thì hiện tại đơn."]
-    ];
-
-    const questions = document.getElementById("questions");
-    quiz.forEach((item, i) => {
-      const box = document.createElement("div");
-      box.className = "question";
-      const title = document.createElement("strong");
-      title.textContent = `${i + 1}. ${item[0]}`;
-      box.appendChild(title);
-      item[1].forEach((answer, j) => {
-        const label = document.createElement("label");
-        const input = document.createElement("input");
-        input.type = "radio";
-        input.name = `q${i}`;
-        input.value = j;
-        label.append(input, " " + answer);
-        box.appendChild(label);
-      });
-      questions.appendChild(box);
-    });
-
-    document.getElementById("grade").onclick = () => {
-      let score = 0;
-      const wrong = [];
-      quiz.forEach((item, i) => {
-        const choice = document.querySelector(`input[name="q${i}"]:checked`);
-        if (choice && Number(choice.value) === item[2]) score++;
-        else wrong.push(`Câu ${i + 1}: ${item[3]}`);
-      });
-      document.getElementById("result").textContent =
-        `Bạn đúng ${score}/${quiz.length} câu. ` + wrong.join(" ");
-    };
-
-    const notes = document.getElementById("notes");
-    notes.value = localStorage.getItem("studyNotes") || "";
-    notes.oninput = () => localStorage.setItem("studyNotes", notes.value);
-
-    document.querySelectorAll("nav button").forEach(button => {
-      button.onclick = () => {
-        document.querySelectorAll("nav button, .panel").forEach(el => el.classList.remove("active"));
-        button.classList.add("active");
-        document.getElementById(button.dataset.tab).classList.add("active");
-      };
-    });
-  </script>
-</body>
-</html>
