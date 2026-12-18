@@ -422,7 +422,187 @@
       });
     });
   </script>
+<script>
+(() => {
+  // Mỗi câu: [môn, câu hỏi, 3 lựa chọn, chỉ số đáp án đúng, giải thích].
+  const extraQuestions = {
+    "Trung bình": [
+      ["Toán", "Rút gọn (x + 2)² − (x − 2)²:", ["4x", "8x", "8"], 1, "Khai triển rồi trừ: kết quả là 8x."],
+      ["Toán", "Phương trình 2(x − 1) = x + 5 có nghiệm:", ["5", "7", "9"], 1, "2x − 2 = x + 5 nên x = 7."],
+      ["Toán", "Với x + y = 8, x − y = 2, giá trị y là:", ["3", "5", "6"], 0, "Cộng hai phương trình được x = 5, suy ra y = 3."],
+      ["Toán", "Đường thẳng y = −2x + 4 cắt trục hoành tại:", ["(0; 4)", "(2; 0)", "(−2; 0)"], 1, "Cho y = 0 thì x = 2."],
+      ["Toán", "Tích hai nghiệm của x² − 3x − 4 = 0 là:", ["−4", "3", "4"], 0, "Theo Viète, tích hai nghiệm là c/a = −4."],
+      ["Toán", "Tam giác vuông có hai cạnh góc vuông 6 và 8. Cạnh huyền là:", ["9", "10", "14"], 1, "Theo Pythagore: √(6² + 8²) = 10."],
 
+      ["Ngữ văn", "Để nêu tác dụng của phép so sánh, câu trả lời tốt nhất là:", ["Chỉ ghi 'có so sánh'", "Nêu hình ảnh được làm nổi bật và cảm xúc gợi ra", "Chép lại cả đoạn"], 1, "Không chỉ gọi tên; cần phân tích tác dụng trong ngữ cảnh."],
+      ["Ngữ văn", "Một dẫn chứng đúng nhưng không liên quan luận điểm thì:", ["Vẫn thuyết phục", "Cần thay hoặc giải thích lại sự liên hệ", "Nên đặt ở kết bài"], 1, "Dẫn chứng cần phục vụ luận điểm."],
+      ["Ngữ văn", "Câu chủ đề nêu 'Đọc sách giúp mở rộng hiểu biết'. Câu nào triển khai đúng?", ["Sách có nhiều màu bìa", "Qua sách, ta tiếp cận kiến thức ở nhiều lĩnh vực", "Hôm nay trời nhiều mây"], 1, "Câu triển khai phải làm rõ lợi ích được nêu."],
+      ["Ngữ văn", "Khi phân tích một chi tiết nghệ thuật, cần kết hợp:", ["Chi tiết, cách thể hiện và ý nghĩa", "Chỉ tóm tắt cốt truyện", "Chỉ nêu cảm xúc cá nhân"], 0, "Phân tích phải có căn cứ và làm rõ ý nghĩa."],
+      ["Ngữ văn", "Một kết bài nghị luận xã hội phù hợp nên:", ["Mở vấn đề hoàn toàn mới", "Khẳng định ý chính và liên hệ bài học", "Lặp nguyên văn thân bài"], 1, "Kết bài khép lại vấn đề nghị luận."],
+      ["Ngữ văn", "Từ 'nhưng' giữa hai vế câu thường biểu thị quan hệ:", ["Nguyên nhân", "Tương phản", "Liệt kê"], 1, "'Nhưng' thường nối các ý có sự đối lập."],
+
+      ["Tiếng Anh", "By the time I arrived, the film ___.", ["started", "had started", "starts"], 1, "Hành động xảy ra trước một mốc quá khứ dùng quá khứ hoàn thành."],
+      ["Tiếng Anh", "She is interested ___ learning English.", ["on", "in", "at"], 1, "Cấu trúc: be interested in."],
+      ["Tiếng Anh", "This book is ___ than that one.", ["interesting", "more interesting", "most interesting"], 1, "So sánh hơn với tính từ dài: more interesting."],
+      ["Tiếng Anh", "If you ___ hard, you will pass.", ["study", "studied", "will study"], 0, "Sau if trong điều kiện loại 1 dùng hiện tại đơn."],
+      ["Tiếng Anh", "The house ___ in 2020.", ["built", "was built", "is building"], 1, "Quá khứ đơn bị động: was built."],
+      ["Tiếng Anh", "Although it rained, we went out. 'Although' thể hiện:", ["Nguyên nhân", "Sự nhượng bộ", "Kết quả"], 1, "Although có nghĩa 'mặc dù'."]
+    ],
+
+    "Khó": [
+      ["Toán", "Nếu x + 1/x = 3 (x ≠ 0), thì x² + 1/x² bằng:", ["5", "7", "9"], 1, "Bình phương hai vế: x² + 2 + 1/x² = 9."],
+      ["Toán", "Phương trình x² − 2(m + 1)x + m² = 0 có nghiệm kép khi:", ["m = −1/2", "m = 1/2", "m = −1"], 0, "Δ' = (m + 1)² − m² = 2m + 1 = 0."],
+      ["Toán", "Hai đường thẳng y = 2x + 1 và y = (m − 1)x + 3 song song khi:", ["m = 2", "m = 3", "m = 4"], 1, "Hệ số góc bằng nhau: m − 1 = 2; tung độ gốc khác nhau."],
+      ["Toán", "Tam giác ABC vuông tại A, AB = 6, AC = 8. Đường cao từ A xuống BC dài:", ["4", "4,8", "5"], 1, "BC = 10; AH = AB·AC/BC = 48/10 = 4,8."],
+      ["Toán", "Nếu x₁, x₂ là nghiệm x² − 5x + 3 = 0 thì x₁² + x₂² bằng:", ["19", "22", "25"], 0, "(x₁ + x₂)² − 2x₁x₂ = 25 − 6 = 19."],
+      ["Toán", "Hình tròn bán kính 6 có diện tích hình quạt góc ở tâm 60° là:", ["3π", "6π", "12π"], 1, "Diện tích quạt = 60/360 × π × 6² = 6π."],
+
+      ["Ngữ văn", "Câu 'Con đường làng ôm lấy cánh đồng' nổi bật ở:", ["Nhân hóa, gợi sự gần gũi", "So sánh, gợi độ dài", "Điệp ngữ, tạo nhịp"], 0, "'Ôm lấy' gán hành động của người cho con đường."],
+      ["Ngữ văn", "Luận điểm 'Nên đọc sách có chọn lọc' được hỗ trợ tốt nhất bởi:", ["Sách có nhiều kích thước", "Chọn sách phù hợp giúp tiếp nhận tri thức đáng tin cậy", "Hiệu sách thường đông khách"], 1, "Dẫn chứng/lập luận phải trực tiếp làm rõ việc chọn sách."],
+      ["Ngữ văn", "Khi đề hỏi 'thông điệp', cách trả lời thuyết phục hơn là:", ["Nêu bài học và lí giải bằng chi tiết văn bản", "Chỉ chép nhan đề", "Nêu bài học không liên quan văn bản"], 0, "Thông điệp cần được rút ra từ nội dung văn bản."],
+      ["Ngữ văn", "Đoạn văn mở bằng một nhận định, sau đó phân tích dẫn chứng và cuối cùng khẳng định lại nhận định thường có kết cấu:", ["Diễn dịch", "Quy nạp", "Tổng – phân – hợp"], 2, "Đầu và cuối đều có ý khái quát, giữa triển khai phân tích."],
+      ["Ngữ văn", "Câu 'Em rất yêu quê hương vì nơi ấy lưu giữ những kỉ niệm tuổi thơ' có quan hệ ý nào?", ["Điều kiện", "Nguyên nhân", "Tương phản"], 1, "Vế sau 'vì' giải thích nguyên nhân của tình cảm."],
+      ["Ngữ văn", "Trong bài nghị luận văn học, việc chỉ kể lại tác phẩm mà không phân tích sẽ:", ["Chưa làm rõ luận điểm", "Luôn làm bài sâu sắc hơn", "Thay được mọi dẫn chứng"], 0, "Nghị luận cần phân tích dẫn chứng, không chỉ kể lại."],
+
+      ["Tiếng Anh", "If I ___ you, I would apologize.", ["am", "were", "will be"], 1, "Điều kiện loại 2 thường dùng 'If I were you'."],
+      ["Tiếng Anh", "She asked me where I ___.", ["live", "lived", "am living"], 1, "Câu gián tiếp lùi thì: live → lived."],
+      ["Tiếng Anh", "The boy ___ won the prize is my classmate.", ["which", "who", "where"], 1, "Who thay cho người trong mệnh đề quan hệ."],
+      ["Tiếng Anh", "No sooner had he arrived ___ it started raining.", ["when", "than", "then"], 1, "Cấu trúc: No sooner ... than ..."],
+      ["Tiếng Anh", "Despite ___ tired, she finished the work.", ["be", "being", "was"], 1, "Sau despite dùng danh từ hoặc V-ing: despite being tired."],
+      ["Tiếng Anh", "This is the first time I ___ this place.", ["visit", "visited", "have visited"], 2, "This is the first time + hiện tại hoàn thành."]
+    ]
+  };
+
+  const questionsBox = document.getElementById("questions");
+  const oldGrade = document.getElementById("grade");
+  const gradeButton = oldGrade.cloneNode(true);
+
+  // Thay nút bằng bản sao để loại bỏ hàm chấm của bộ 18 câu cũ.
+  oldGrade.replaceWith(gradeButton);
+
+  const picker = document.createElement("select");
+  picker.id = "difficulty";
+  picker.setAttribute("aria-label", "Chọn độ khó");
+  picker.style.cssText =
+    "display:block;width:100%;padding:12px;margin:12px 0;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:white";
+  picker.innerHTML = `
+    <option value="Dễ">Dễ – 18 câu cơ bản</option>
+    <option value="Trung bình">Trung bình – 18 câu vận dụng</option>
+    <option value="Khó">Khó – 18 câu thử thách</option>
+  `;
+
+  const pickerLabel = document.createElement("label");
+  pickerLabel.htmlFor = "difficulty";
+  pickerLabel.textContent = "Chọn độ khó:";
+  questionsBox.before(pickerLabel, picker);
+
+  const easyQuestions = quiz.map(item =>
+    [item[0], item[1], item[2], item[3], item[4]]
+  );
+  let currentQuestions = [];
+
+  function showQuestions() {
+    currentQuestions = picker.value === "Dễ"
+      ? easyQuestions
+      : extraQuestions[picker.value];
+
+    questionsBox.replaceChildren();
+    window.latestQuizScore = undefined;
+    document.getElementById("result").textContent = "";
+
+    document.querySelector("#quiz h2").textContent =
+      `Luyện tập mức ${picker.value} – ${currentQuestions.length} câu`;
+
+    currentQuestions.forEach((item, index) => {
+      const box = document.createElement("div");
+      box.className = "question";
+
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = item[0];
+
+      const title = document.createElement("p");
+      const strong = document.createElement("strong");
+      strong.textContent = `${index + 1}. ${item[1]}`;
+      title.appendChild(strong);
+      box.append(tag, title);
+
+      item[2].forEach((answer, answerIndex) => {
+        const label = document.createElement("label");
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = `level-q-${index}`;
+        radio.value = answerIndex;
+        label.append(radio, ` ${answer}`);
+        box.appendChild(label);
+      });
+
+      questionsBox.appendChild(box);
+    });
+  }
+
+  picker.addEventListener("change", showQuestions);
+  questionsBox.addEventListener("change", () => {
+    window.latestQuizScore = undefined;
+    document.getElementById("result").textContent = "";
+    questionsBox.querySelectorAll(".question").forEach(box =>
+      box.classList.remove("correct", "incorrect")
+    );
+  });
+
+  gradeButton.addEventListener("click", () => {
+    let correct = 0;
+    let answered = 0;
+    const boxes = questionsBox.querySelectorAll(".question");
+    const explanations = [];
+
+    currentQuestions.forEach((item, index) => {
+      const box = boxes[index];
+      const choice = box.querySelector('input[type="radio"]:checked');
+      if (choice) answered++;
+    });
+
+    if (answered !== currentQuestions.length) {
+      window.latestQuizScore = undefined;
+      document.getElementById("result").textContent =
+        `Bạn mới trả lời ${answered}/${currentQuestions.length} câu. Hãy làm đủ câu trước khi chấm.`;
+      return;
+    }
+
+    currentQuestions.forEach((item, index) => {
+      const box = boxes[index];
+      const choice = box.querySelector('input[type="radio"]:checked');
+      box.classList.remove("correct", "incorrect");
+
+      if (Number(choice.value) === item[3]) {
+        correct++;
+        void box.offsetWidth;
+        box.classList.add("correct");
+      } else {
+        box.classList.add("incorrect");
+        explanations.push(`Câu ${index + 1}: ${item[4]}`);
+      }
+    });
+
+    const percent = Math.round(correct * 100 / currentQuestions.length);
+
+    // Giữ BXH hiện tại chỉ cho bài 18 câu mức Dễ. Không trộn điểm
+    // các mức khác nhau vào cùng một BXH phần trăm.
+    window.latestQuizScore = picker.value === "Dễ" ? percent : undefined;
+
+    document.getElementById("result").textContent =
+      `Mức ${picker.value}: đúng ${correct}/${currentQuestions.length} câu (${percent}%). ` +
+      (picker.value !== "Dễ"
+        ? "Điểm mức này chưa ghi vào BXH chung. "
+        : "") +
+      (explanations.length
+        ? `Xem lại: ${explanations.join(" ")}`
+        : "Bạn đã đúng tất cả!");
+  });
+
+  showQuestions();
+})();
+</script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
