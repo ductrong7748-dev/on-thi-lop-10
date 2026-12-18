@@ -590,7 +590,13 @@
     // Giữ BXH hiện tại chỉ cho bài 18 câu mức Dễ. Không trộn điểm
     // các mức khác nhau vào cùng một BXH phần trăm.
     window.latestQuizScore = picker.value === "Dễ" ? percent : undefined;
-
+window.quizBoardResult = picker.value === "Dễ" ? null : {
+  board: picker.value === "Trung bình"
+    ? "leaderboard_medium"
+    : "leaderboard_hard",
+  score: percent
+};
+window.dispatchEvent(new Event("quizboard:graded"));
     document.getElementById("result").textContent =
       `Mức ${picker.value}: đúng ${correct}/${currentQuestions.length} câu (${percent}%). ` +
       (picker.value !== "Dễ"
@@ -699,6 +705,6 @@
           "Không lưu được điểm. Hãy kiểm tra Firebase Rules và kết nối mạng.";
       }
     });
-  </script>
+  </script><script type="module" src="leaderboard-extra.js"></script>
 </body>
 </html>
