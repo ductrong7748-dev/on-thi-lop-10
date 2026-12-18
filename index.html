@@ -185,3 +185,339 @@
 
     <section id="quiz" class="panel">
       <div class="card">
+        <h2>Luyện tập – 18 câu</h2>
+        <p class="muted">Mỗi môn có 6 câu. Chọn đáp án rồi nhấn Chấm bài; câu đúng sẽ hiện màu xanh.</p>
+        <div id="questions"></div>
+        <button class="primary" id="grade" type="button">Chấm bài</button>
+        <p id="result" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="plan" class="panel">
+      <div class="card">
+        <h2>Kế hoạch học tập</h2>
+        <label for="notes">Ghi lịch ôn và những phần cần học lại:</label>
+        <textarea id="notes" placeholder="Ví dụ: Thứ Hai ôn phương trình; Thứ Ba luyện đọc hiểu..."></textarea>
+        <p class="muted">Ghi chú chỉ lưu trên trình duyệt này.</p>
+      </div>
+    </section>
+
+    <section id="leaderboard" class="panel">
+      <div class="card">
+        <h2>Bảng xếp hạng chung</h2>
+        <p>Làm bài, nhấn <strong>Chấm bài</strong>, nhập tên rồi lưu điểm. Mỗi tài khoản ẩn danh giữ điểm cao nhất của mình.</p>
+        <label for="playerName">Tên hiển thị:</label>
+        <input id="playerName" type="text" maxlength="24" placeholder="Nhập tên của bạn">
+        <p><button class="primary" id="saveScore" type="button">Lưu điểm vừa làm</button></p>
+        <p id="saveStatus" aria-live="polite"></p>
+        <h3>Top 20</h3>
+        <p id="boardStatus" class="muted">Đang tải BXH...</p>
+        <ol id="boardList"></ol>
+        <p class="muted">BXH này chưa chống được việc người biết kỹ thuật tự sửa điểm. Không nhập họ tên đầy đủ hoặc thông tin riêng tư.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>Góc học tập · Ôn thi vào lớp 10</footer>
+
+  <script>
+    const topics = [
+      ["Toán", "Hằng đẳng thức và phân tích đa thức", "Nhớ các hằng đẳng thức đáng nhớ; luyện đặt nhân tử chung và nhóm hạng tử."],
+      ["Toán", "Phân thức và căn bậc hai", "Xác định điều kiện, rút gọn phân thức; vận dụng tính chất căn bậc hai."],
+      ["Toán", "Phương trình và hệ phương trình", "Giải phương trình, hệ hai ẩn; kiểm tra nghiệm và điều kiện xác định."],
+      ["Toán", "Hàm số và đồ thị", "Nhận biết đồ thị hàm bậc nhất, parabol y = ax² và tìm tọa độ điểm."],
+      ["Toán", "Phương trình bậc hai", "Tính biệt thức Δ, tìm nghiệm và vận dụng hệ thức Viète."],
+      ["Toán", "Hình học", "Ôn tam giác đồng dạng, tỉ số lượng giác, đường tròn và diện tích."],
+
+      ["Ngữ văn", "Đọc hiểu văn bản", "Xác định nội dung chính, thông điệp và chi tiết làm căn cứ trả lời."],
+      ["Ngữ văn", "Biện pháp tu từ", "Nhận diện so sánh, nhân hóa, ẩn dụ, điệp ngữ và nêu tác dụng trong ngữ cảnh."],
+      ["Ngữ văn", "Tiếng Việt", "Ôn từ loại, thành phần câu, liên kết câu và cách dùng từ phù hợp."],
+      ["Ngữ văn", "Viết đoạn văn", "Viết câu chủ đề, triển khai ý và kiểm tra tính mạch lạc."],
+      ["Ngữ văn", "Nghị luận xã hội", "Nêu vấn đề, giải thích, bàn luận, đưa dẫn chứng và rút ra bài học."],
+      ["Ngữ văn", "Nghị luận văn học", "Lập dàn ý, phân tích chi tiết nghệ thuật và nhận xét có căn cứ."],
+
+      ["Tiếng Anh", "Các thì cơ bản", "Ôn hiện tại đơn, hiện tại tiếp diễn, quá khứ đơn và tương lai đơn."],
+      ["Tiếng Anh", "Câu bị động", "Nhận biết và chuyển đổi các câu bị động thường gặp."],
+      ["Tiếng Anh", "Câu điều kiện", "Ôn cấu trúc điều kiện loại 1 và cách dùng trong tình huống."],
+      ["Tiếng Anh", "Từ vựng theo chủ đề", "Học từ vựng về trường học, môi trường, sức khỏe và đời sống."],
+      ["Tiếng Anh", "Đọc hiểu", "Tìm ý chính, đọc lướt và xác định thông tin theo câu hỏi."],
+      ["Tiếng Anh", "Viết lại câu", "Luyện viết lại câu giữ nguyên nghĩa và kiểm tra ngữ pháp."]
+    ];
+
+    const quiz = [
+      ["Toán", "2x + 3 = 11. x bằng bao nhiêu?", ["3", "4", "5"], 1, "2x = 8 nên x = 4."],
+      ["Toán", "(a + b)² bằng:", ["a² + b²", "a² + 2ab + b²", "a² − 2ab + b²"], 1, "(a + b)² = a² + 2ab + b²."],
+      ["Toán", "√81 bằng:", ["8", "9", "−9"], 1, "Căn bậc hai số học của 81 là 9."],
+      ["Toán", "Đồ thị y = 2x đi qua điểm nào?", ["(1; 2)", "(2; 1)", "(0; 2)"], 0, "Thay x = 1 vào y = 2x được y = 2."],
+      ["Toán", "Phương trình x² − 25 = 0 có nghiệm:", ["Chỉ x = 5", "Chỉ x = −5", "x = 5 hoặc x = −5"], 2, "x² = 25 nên x = ±5."],
+      ["Toán", "Tổng ba góc của một tam giác là:", ["90°", "180°", "360°"], 1, "Tổng ba góc trong tam giác bằng 180°."],
+
+      ["Ngữ văn", "Dẫn chứng trong bài nghị luận giúp:", ["Làm rõ luận điểm", "Thay thế luận điểm", "Kéo dài bài viết"], 0, "Dẫn chứng phù hợp làm rõ luận điểm."],
+      ["Ngữ văn", "“Cô giáo như mẹ hiền” dùng biện pháp nào?", ["So sánh", "Nhân hóa", "Điệp ngữ"], 0, "Từ “như” thể hiện phép so sánh."],
+      ["Ngữ văn", "Mở bài nghị luận thường dùng để:", ["Giới thiệu vấn đề", "Trình bày toàn bộ dẫn chứng", "Lặp lại kết luận"], 0, "Mở bài giới thiệu vấn đề cần nghị luận."],
+      ["Ngữ văn", "Luận điểm là gì?", ["Ý kiến chính cần làm rõ", "Một lỗi chính tả", "Tên của tác giả"], 0, "Luận điểm là ý kiến chính của bài nghị luận."],
+      ["Ngữ văn", "Khi làm câu hỏi đọc hiểu, trước tiên nên:", ["Đọc kĩ văn bản và yêu cầu", "Viết ngay kết bài", "Bỏ qua nhan đề"], 0, "Cần hiểu văn bản và câu hỏi trước khi trả lời."],
+      ["Ngữ văn", "“Mặt trời thức dậy” là biện pháp:", ["Nhân hóa", "So sánh", "Điệp ngữ"], 0, "Gán hoạt động “thức dậy” cho mặt trời là nhân hóa."],
+
+      ["Tiếng Anh", "She ___ to school every day.", ["go", "goes", "going"], 1, "Chủ ngữ She dùng “goes” ở hiện tại đơn."],
+      ["Tiếng Anh", "Quá khứ đơn của “go” là:", ["goed", "went", "gone"], 1, "Quá khứ đơn của go là went."],
+      ["Tiếng Anh", "There ___ two books on the table.", ["is", "are", "am"], 1, "Two books là số nhiều nên dùng are."],
+      ["Tiếng Anh", "“Environment” nghĩa là:", ["Môi trường", "Kinh nghiệm", "Bài tập"], 0, "Environment nghĩa là môi trường."],
+      ["Tiếng Anh", "If it rains, I ___ at home.", ["stay", "will stay", "stayed"], 1, "Điều kiện loại 1 dùng will + động từ ở mệnh đề chính."],
+      ["Tiếng Anh", "Chọn câu đúng:", ["He don't like tea.", "He doesn't like tea.", "He doesn't likes tea."], 1, "Với He dùng doesn't + động từ nguyên mẫu."]
+    ];
+
+    let completed;
+    try {
+      const saved = JSON.parse(localStorage.getItem("completedTopics") || "[]");
+      completed = Array.isArray(saved) ? saved : [];
+    } catch {
+      completed = [];
+    }
+
+    const topicList = document.getElementById("topicList");
+    const questions = document.getElementById("questions");
+
+    function updateProgress() {
+      const validCount = topics.filter((_, i) => completed.includes(i)).length;
+      document.getElementById("count").textContent =
+        `${validCount}/${topics.length}`;
+      document.getElementById("bar").style.width =
+        `${validCount / topics.length * 100}%`;
+    }
+
+    topics.forEach((topic, i) => {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.dataset.subject = topic[0];
+
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = topic[0];
+
+      const title = document.createElement("h3");
+      title.textContent = topic[1];
+
+      const detail = document.createElement("p");
+      detail.textContent = topic[2];
+
+      const label = document.createElement("label");
+      label.className = "topic-actions";
+
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = completed.includes(i);
+      label.append(check, " Đã học chuyên đề này");
+
+      check.addEventListener("change", () => {
+        completed = completed.filter(index => index !== i);
+        if (check.checked) completed.push(i);
+        localStorage.setItem("completedTopics", JSON.stringify(completed));
+        updateProgress();
+      });
+
+      card.append(tag, title, detail, label);
+      topicList.appendChild(card);
+    });
+    updateProgress();
+
+    document.querySelectorAll("#topicFilters button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("#topicFilters button").forEach(item =>
+          item.classList.remove("active")
+        );
+        button.classList.add("active");
+        topicList.querySelectorAll(".card").forEach(card => {
+          card.hidden = button.dataset.subject !== "Tất cả" &&
+            card.dataset.subject !== button.dataset.subject;
+        });
+      });
+    });
+
+    quiz.forEach((item, i) => {
+      const box = document.createElement("div");
+      box.className = "question";
+
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = item[0];
+
+      const title = document.createElement("p");
+      const strong = document.createElement("strong");
+      strong.textContent = `${i + 1}. ${item[1]}`;
+      title.appendChild(strong);
+      box.append(tag, title);
+
+      item[2].forEach((answer, j) => {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = `q${i}`;
+        input.value = j;
+        label.append(input, ` ${answer}`);
+        box.appendChild(label);
+      });
+      questions.appendChild(box);
+    });
+
+    function sparkle(box) {
+      for (let i = 0; i < 8; i++) {
+        const dot = document.createElement("span");
+        const angle = i * Math.PI / 4;
+        dot.className = "spark";
+        dot.style.setProperty("--x", `${Math.cos(angle) * 65}px`);
+        dot.style.setProperty("--y", `${Math.sin(angle) * 42}px`);
+        box.appendChild(dot);
+        setTimeout(() => dot.remove(), 700);
+      }
+    }
+
+    document.getElementById("grade").addEventListener("click", () => {
+      let correct = 0;
+      let answered = 0;
+      const explanations = [];
+      const boxes = questions.querySelectorAll(".question");
+
+      quiz.forEach((item, i) => {
+        const box = boxes[i];
+        const choice = box.querySelector(`input[name="q${i}"]:checked`);
+        box.classList.remove("correct", "incorrect");
+
+        if (choice) answered++;
+
+        if (choice && Number(choice.value) === item[3]) {
+          correct++;
+          void box.offsetWidth;
+          box.classList.add("correct");
+          sparkle(box);
+        } else {
+          box.classList.add("incorrect");
+          explanations.push(`Câu ${i + 1}: ${item[4]}`);
+        }
+      });
+
+      const percent = Math.round(correct / quiz.length * 100);
+      window.latestQuizScore = percent;
+
+      document.getElementById("result").textContent =
+        `Bạn trả lời ${answered}/${quiz.length} câu, đúng ${correct}/${quiz.length} câu (${percent}%). ` +
+        (explanations.length
+          ? `Xem lại: ${explanations.join(" ")}`
+          : "Xuất sắc, bạn đúng tất cả!");
+    });
+
+    const notes = document.getElementById("notes");
+    notes.value = localStorage.getItem("studyNotes") || "";
+    notes.addEventListener("input", () =>
+      localStorage.setItem("studyNotes", notes.value)
+    );
+
+    document.querySelectorAll("nav button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("nav button, .panel").forEach(item =>
+          item.classList.remove("active")
+        );
+        button.classList.add("active");
+        document.getElementById(button.dataset.tab).classList.add("active");
+      });
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDoc, setDoc,
+      onSnapshot, query, orderBy, limit
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC0ICaUBvyqYfcBj3EsjDiDDQEuueu-b3M",
+      authDomain: "on-thi-lop-10.firebaseapp.com",
+      projectId: "on-thi-lop-10",
+      storageBucket: "on-thi-lop-10.firebasestorage.app",
+      messagingSenderId: "891791463922",
+      appId: "1:891791463922:web:59cc1fb13e89f19c55c76b"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const nameInput = document.getElementById("playerName");
+    const saveStatus = document.getElementById("saveStatus");
+    const boardStatus = document.getElementById("boardStatus");
+    const boardList = document.getElementById("boardList");
+
+    nameInput.value = localStorage.getItem("leaderboardName") || "";
+
+    const loginPromise = signInAnonymously(auth).catch(error => {
+      console.error(error);
+      saveStatus.textContent = "Không đăng nhập được Firebase. Hãy kiểm tra kết nối mạng.";
+      return null;
+    });
+
+    const boardQuery = query(
+      collection(db, "leaderboard"),
+      orderBy("score", "desc"),
+      limit(20)
+    );
+
+    onSnapshot(boardQuery, snapshot => {
+      boardList.replaceChildren();
+
+      snapshot.forEach(record => {
+        const data = record.data();
+        const row = document.createElement("li");
+        row.textContent = `${data.name} — ${data.score}%`;
+        boardList.appendChild(row);
+      });
+
+      boardStatus.textContent = snapshot.empty
+        ? "Chưa có điểm nào. Bạn có thể là người đầu tiên!"
+        : "";
+    }, error => {
+      console.error(error);
+      boardStatus.textContent = "Không tải được BXH. Hãy kiểm tra Firestore Rules.";
+    });
+
+    document.getElementById("saveScore").addEventListener("click", async () => {
+      const name = nameInput.value.trim();
+      const score = window.latestQuizScore;
+
+      if (!name || name.length > 24) {
+        saveStatus.textContent = "Nhập tên hiển thị từ 1 đến 24 ký tự.";
+        return;
+      }
+      if (typeof score !== "number") {
+        saveStatus.textContent = "Bạn cần làm bài và nhấn Chấm bài trước.";
+        return;
+      }
+      if (score === 0) {
+        saveStatus.textContent = "Bạn chưa có câu đúng để ghi điểm.";
+        return;
+      }
+
+      saveStatus.textContent = "Đang lưu điểm...";
+      const credential = await loginPromise;
+      if (!credential) return;
+
+      try {
+        const playerRef = doc(db, "leaderboard", credential.user.uid);
+        const previous = await getDoc(playerRef);
+        const oldScore = previous.exists() ? previous.data().score : 0;
+        const bestScore = Math.max(score, oldScore);
+
+        await setDoc(playerRef, { name, score: bestScore });
+        localStorage.setItem("leaderboardName", name);
+        saveStatus.textContent =
+          `Đã lưu! Điểm cao nhất của bạn là ${bestScore}%.`;
+      } catch (error) {
+        console.error(error);
+        saveStatus.textContent =
+          "Không lưu được điểm. Hãy kiểm tra Firebase Rules và kết nối mạng.";
+      }
+    });
+  </script>
+</body>
+</html>
