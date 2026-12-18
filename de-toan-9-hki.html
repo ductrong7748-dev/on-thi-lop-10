@@ -243,7 +243,16 @@
       block.classList.toggle("incorrect", !correct);
       if (correct) mcScore += 0.25;
     });
+const answeredAll =
+  [...mcBox.children, ...tfBox.children].every(
+    block => Boolean(block.querySelector('input[type="radio"]:checked'))
+  );
 
+window.quizBoardResult = answeredAll ? {
+  board: "leaderboard_hki",
+  score: Math.round(mcScore * 4)
+} : null;
+window.dispatchEvent(new Event("quizboard:graded"));
     written.forEach(item => {
       item.answerElement.hidden = false;
       item.scoreLabel.hidden = false;
@@ -263,6 +272,6 @@
   }
   tick();
   setInterval(tick, 1000);
-</script>
+</script><script type="module" src="leaderboard-extra.js"></script>
 </body>
 </html>
