@@ -499,7 +499,47 @@
 
   const easyQuestions = quiz.map(item =>
     [item[0], item[1], item[2], item[3], item[4]]
-  );
+  );easyQuestions.push(
+  ["Toán", "Giải 5x − 10 = 0:", ["x = 2", "x = −2", "x = 5"], 0, "5x = 10 nên x = 2."],
+  ["Toán", "√100 bằng:", ["−10", "10", "±10"], 1, "Căn bậc hai số học của 100 là 10."],
+  ["Toán", "Diện tích hình tròn bán kính 3 là:", ["3π", "6π", "9π"], 2, "S = πr² = 9π."],
+
+  ["Ngữ văn", "Câu nào là một luận điểm?", ["Đọc sách giúp mở rộng hiểu biết", "Quyển sách có bìa xanh", "Trang sách bị gấp"], 0, "Luận điểm là ý kiến cần được làm rõ bằng lí lẽ, dẫn chứng."],
+  ["Ngữ văn", "Từ nối “vì vậy” thường biểu thị:", ["Kết quả", "Tương phản", "Liệt kê"], 0, "“Vì vậy” thường dẫn đến kết quả từ ý trước."],
+  ["Ngữ văn", "Khi nêu tác dụng của nhân hóa, cần:", ["Gắn với hình ảnh cụ thể trong câu", "Chỉ ghi tên biện pháp", "Bỏ qua văn bản"], 0, "Tác dụng phải được giải thích trong ngữ cảnh."],
+
+  ["Tiếng Anh", "My brother ___ English now.", ["studies", "is studying", "studied"], 1, "Now gợi thì hiện tại tiếp diễn."],
+  ["Tiếng Anh", "We ___ a movie last night.", ["watch", "watched", "are watching"], 1, "Last night gợi thì quá khứ đơn."],
+  ["Tiếng Anh", "There ___ a book on the desk.", ["is", "are", "am"], 0, "A book là số ít nên dùng is."]
+);
+
+extraQuestions["Trung bình"].push(
+  ["Toán", "Rút gọn (x + 1)² − x²:", ["2x + 1", "x + 1", "2x² + 1"], 0, "Khai triển được x² + 2x + 1 − x² = 2x + 1."],
+  ["Toán", "Hệ x + y = 9; x − y = 3 có y bằng:", ["3", "6", "9"], 0, "Cộng hai phương trình được x = 6, suy ra y = 3."],
+  ["Toán", "Hình chữ nhật có hai cạnh 5 cm và 12 cm. Đường chéo dài:", ["13 cm", "17 cm", "7 cm"], 0, "Theo Pythagore: √(5² + 12²) = 13."],
+
+  ["Ngữ văn", "Luận điểm “Cần giữ lời hứa” được làm rõ nhất bằng ý nào?", ["Giữ lời hứa thể hiện sự tôn trọng người khác", "Lời hứa thường ngắn", "Có nhiều cách viết chữ hứa"], 0, "Lí lẽ phải trực tiếp giải thích vì sao cần giữ lời hứa."],
+  ["Ngữ văn", "Trong đoạn nghị luận, dẫn chứng nên đặt:", ["Ở vị trí phục vụ luận điểm", "Bất kì đâu, không cần giải thích", "Chỉ trong nhan đề"], 0, "Dẫn chứng cần được liên hệ với luận điểm."],
+  ["Ngữ văn", "Câu “Cây bàng dang tay che mát sân trường” gợi hình ảnh cây bàng qua:", ["Nhân hóa", "So sánh", "Nói giảm"], 0, "“Dang tay” là hoạt động của người được gán cho cây."],
+
+  ["Tiếng Anh", "I have lived here ___ 2020.", ["for", "since", "during"], 1, "Since đi với một mốc thời gian."],
+  ["Tiếng Anh", "The homework ___ by Lan yesterday.", ["is done", "was done", "does"], 1, "Yesterday và câu bị động: was done."],
+  ["Tiếng Anh", "This exercise is ___ than the previous one.", ["difficult", "more difficult", "most difficult"], 1, "So sánh hơn với tính từ dài: more difficult."]
+);
+
+extraQuestions["Khó"].push(
+  ["Toán", "Nếu x + y = 5 và xy = 6 thì x² + y² bằng:", ["13", "19", "25"], 0, "x² + y² = (x + y)² − 2xy = 25 − 12 = 13."],
+  ["Toán", "Phương trình x² − 6x + m = 0 có nghiệm kép khi m bằng:", ["6", "9", "12"], 1, "Δ = 36 − 4m = 0 nên m = 9."],
+  ["Toán", "Tam giác vuông có cạnh huyền 13 và một cạnh góc vuông 5. Cạnh góc vuông còn lại là:", ["8", "12", "18"], 1, "Theo Pythagore: √(13² − 5²) = 12."],
+
+  ["Ngữ văn", "Đoạn văn nêu ví dụ trước, phân tích rồi rút ra nhận định chung ở cuối thường có kết cấu:", ["Diễn dịch", "Quy nạp", "Song hành"], 1, "Ý khái quát đặt ở cuối đoạn là đặc trưng của quy nạp."],
+  ["Ngữ văn", "Nhận xét “Chi tiết này gợi nỗi nhớ quê” thuyết phục hơn khi:", ["Chỉ lặp lại nhận xét", "Dẫn chi tiết cụ thể và phân tích cách thể hiện", "Bỏ qua ngữ cảnh"], 1, "Nhận xét văn học cần căn cứ và phân tích."],
+  ["Ngữ văn", "Một dẫn chứng có vẻ liên quan nhưng trái với luận điểm thì người viết nên:", ["Bỏ qua mâu thuẫn", "Xem lại cách chọn hoặc lí giải dẫn chứng", "Giữ nguyên để bài dài hơn"], 1, "Dẫn chứng cần được lựa chọn và lí giải nhất quán với luận điểm."],
+
+  ["Tiếng Anh", "If she had studied harder, she ___ the exam.", ["would pass", "would have passed", "will pass"], 1, "Câu điều kiện loại 3: would have + quá khứ phân từ."],
+  ["Tiếng Anh", "The book, ___ I borrowed yesterday, is interesting.", ["who", "which", "where"], 1, "Which thay cho vật trong mệnh đề quan hệ."],
+  ["Tiếng Anh", "Hardly had we arrived ___ the rain started.", ["than", "when", "then"], 1, "Cấu trúc: Hardly ... when ..."]
+);
   let currentQuestions = [];
 
   function showQuestions() {
