@@ -543,9 +543,17 @@ extraQuestions["Khó"].push(
   let currentQuestions = [];
 
   function showQuestions() {
-    currentQuestions = picker.value === "Dễ"
-      ? easyQuestions
-      : extraQuestions[picker.value];
+    const source = picker.value === "Dễ"
+  ? easyQuestions
+  : extraQuestions[picker.value];
+
+const shuffle = items => [...items].sort(() => Math.random() - 0.5);
+
+currentQuestions = shuffle([
+  ...shuffle(source.filter(q => q[0] === "Toán")).slice(0, 6),
+  ...shuffle(source.filter(q => q[0] === "Ngữ văn")).slice(0, 6),
+  ...shuffle(source.filter(q => q[0] === "Tiếng Anh")).slice(0, 6)
+]);
 
     questionsBox.replaceChildren();
     window.latestQuizScore = undefined;
