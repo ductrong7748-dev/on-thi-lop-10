@@ -281,4 +281,54 @@ if (onHome) {
   markEasyLeader();
 }
 
-refreshBoard();
+refreshBoard();// Hiển thị đồng thời BXH Trung bình và Khó trong tab BXH.
+if (onHome) {
+  const leaderboardTab = document.getElementById("leaderboard");
+
+  for (const board of [
+    { path: "leaderboard_medium", title: "Trung bình" },
+    { path: "leaderboard_hard", title: "Khó" }
+  ]) {
+    const section = document.createElement("section");
+    section.className = "card";
+
+    const heading = document.createElement("h2");
+    heading.textContent = `BXH mức ${board.title}`;
+
+    const status = document.createElement("p");
+    status.textContent = "Đang tải BXH...";
+
+    const top = document.createElement("h3");
+    top.textContent = "Top 20";
+
+    const ranking = document.createElement("ol");
+    section.append(heading, status, top, ranking);
+    leaderboardTab.appendChild(section);
+
+    const rankingQuery = query(
+      collection(db, board.path),
+      orderBy("score", "desc"),
+      limit(20)
+    );
+
+    onSnapshot(rankingQuery, snapshot => {
+      ranking.replaceChildren();
+
+      snapshot.forEach((record, index) => {
+        const row = document.createElement("li");
+        const data = record.data();
+        row.textContent = `${data.name} — ${data.score}%`;
+
+        if (index === 0) addHocBa(row);
+        ranking.appendChild(row);
+      });
+
+      status.textContent = snapshot.empty
+        ? "Chưa có điểm nào ở BXH này."
+        : "";
+    }, error => {
+      console.error(error);
+      status.textContent = "Không tải được BXH này.";
+    });
+  }
+}
