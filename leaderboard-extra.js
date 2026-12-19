@@ -1,8 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
-  getFirestore, collection, doc, onSnapshot, query, orderBy,
-  limit, runTransaction
+  getFirestore, collection, doc, onSnapshot, query,
+  orderBy, limit, runTransaction
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const app = initializeApp({
@@ -16,10 +16,14 @@ const app = initializeApp({
 
 const auth = getAuth(app);
 const db = getFirestore(app);
-const login = signInAnonymously(auth);
-const page = location.pathname.split("/").pop();
+const login = signInAnonymously(auth).catch(error => {
+  console.error("Đăng nhập Firebase:", error);
+  return null;
+});
 
-let boardPath = "";
+const page = location.pathname.split("/").pop();
+const onHome = page === "index.html" || page === "";
+
 let unsubscribe = null;
 let savedResult = null;
 
@@ -30,13 +34,15 @@ card.innerHTML = `
   <p>Chỉ lưu kết quả sau khi làm đủ câu và nhấn Chấm bài.</p>
   <label for="extraBoardName">Tên hiển thị:</label>
   <input id="extraBoardName" type="text" maxlength="24"
-         placeholder="Tên của bạn" style="width:100%;padding:11px">
+         placeholder="Tên của bạn"
+         style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px">
   <p><button id="extraBoardSave" type="button">Lưu điểm</button></p>
   <p id="extraBoardMessage" aria-live="polite"></p>
+  <h3>Top 20</h3>
   <ol id="extraBoardList"></ol>
 `;
 
-if (page === "index.html" || page === "") {
+if (onHome) {
   document.getElementById("quiz").appendChild(card);
 } else {
   document.querySelector("main").appendChild(card);
@@ -46,28 +52,43 @@ const title = document.getElementById("extraBoardTitle");
 const message = document.getElementById("extraBoardMessage");
 const list = document.getElementById("extraBoardList");
 const nameInput = document.getElementById("extraBoardName");
-nameInput.value = localStorage.getItem("leaderboardName") || "";
+
+try {
+  nameInput.value = localStorage.getItem("leaderboardName") || "";
+} catch {}
 
 function currentBoard() {
-  if (page === "index.html" || page === "") {
+  if (onHome) {
     const level = document.getElementById("difficulty")?.value;
+
     if (level === "Trung bình") {
-      return { path: "leaderboard_medium", title: "Trung bình", max: 100 };
+      return {
+        path: "leaderboard_medium",
+        title: "Trung bình",
+        max: 100
+      };
     }
     if (level === "Khó") {
-      return { path: "leaderboard_hard", title: "Khó", max: 100 };
+      return {
+        path: "leaderboard_hard",
+        title: "Khó",
+        max: 100
+      };
     }
-    return null; // Mức Dễ dùng BXH cũ trên trang chủ.
+    return null; // Mức Dễ dùng BXH riêng sẵn có trên trang chủ.
   }
 
   if (page === "luyen-theo-chu-de.html") {
     const subject = document.getElementById("subject");
     const topic = document.getElementById("topic");
-    const subjectIndex = subject.selectedIndex;
-    const topicIndex = topic.selectedIndex;
-    if (subjectIndex < 0 || topicIndex < 0) return null;
+
+    if (!subject || !topic ||
+        subject.selectedIndex < 0 || topic.selectedIndex < 0) {
+      return null;
+    }
+
     return {
-      path: `leaderboard_topic/${subjectIndex}-${topicIndex}/scores`,
+      path: `leaderboard_topic/${subject.selectedIndex}-${topic.selectedIndex}/scores`,
       title: `${subject.value} – ${topic.value}`,
       max: 100
     };
@@ -77,7 +98,7 @@ function currentBoard() {
     return {
       path: "leaderboard_hki",
       title: "Toán 9 HKI – trắc nghiệm /3 điểm",
-      max: 12 // 12 ý, mỗi ý 0,25 điểm.
+      max: 12
     };
   }
 
@@ -85,7 +106,16 @@ function currentBoard() {
 }
 
 function displayScore(score, board) {
-  return board.max === 12 ? `${score / 4}/3 điểm` : `${score}%`;
+  return board.max === 12
+    ? `${score / 4}/3 điểm`
+    : `${score}%`;
+}
+
+function addHocBa(row) {
+  const badge = document.createElement("strong");
+  badge.textContent = " · Học Bá";
+  badge.style.color = "#b45309";
+  row.appendChild(badge);
 }
 
 function refreshBoard() {
@@ -99,13 +129,11 @@ function refreshBoard() {
 
   if (!board) {
     card.hidden = true;
-    boardPath = "";
     return;
   }
 
   card.hidden = false;
   title.textContent = board.title;
-  boardPath = board.path;
   list.replaceChildren();
   message.textContent = "Đang tải BXH...";
 
@@ -118,10 +146,14 @@ function refreshBoard() {
   unsubscribe = onSnapshot(boardQuery, snapshot => {
     list.replaceChildren();
 
+    let rank = 0;
     snapshot.forEach(record => {
+      rank++;
       const row = document.createElement("li");
       const data = record.data();
-      row.textContent = `${data.name} — ${displayScore(data.score, board)}`;
+      row.append(`${data.name} — ${displayScore(data.score, board)}`);
+
+      if (rank === 1) addHocBa(row);
       list.appendChild(row);
     });
 
@@ -129,8 +161,8 @@ function refreshBoard() {
       ? "Chưa có điểm nào ở BXH này."
       : "";
   }, error => {
-    console.error(error);
-    message.textContent = "Không tải được BXH; hãy kiểm tra Firestore Rules.";
+    console.error("Đọc BXH:", error);
+    message.textContent = "Không tải được BXH. Hãy kiểm tra mạng và Firestore Rules.";
   });
 }
 
@@ -166,27 +198,37 @@ document.getElementById("extraBoardSave").addEventListener("click", async () => 
   }
 
   message.textContent = "Đang lưu...";
+
   try {
-    const user = (await login).user;
-    const playerRef = doc(db, board.path, user.uid);
+    const credential = await login;
+    if (!credential) {
+      message.textContent = "Không đăng nhập được Firebase.";
+      return;
+    }
+
+    const playerRef = doc(db, board.path, credential.user.uid);
+    const scoreToSave = savedResult.score;
 
     const best = await runTransaction(db, async transaction => {
       const previous = await transaction.get(playerRef);
       const oldScore = previous.exists() ? previous.data().score : 0;
-      const score = Math.max(savedResult.score, oldScore);
-      transaction.set(playerRef, { name, score });
-      return score;
+      const newScore = Math.max(scoreToSave, oldScore);
+      transaction.set(playerRef, { name, score: newScore });
+      return newScore;
     });
 
-    localStorage.setItem("leaderboardName", name);
+    try {
+      localStorage.setItem("leaderboardName", name);
+    } catch {}
+
     message.textContent = `Đã lưu: ${displayScore(best, board)}.`;
   } catch (error) {
-    console.error(error);
+    console.error("Lưu BXH:", error);
     message.textContent = "Không lưu được điểm. Kiểm tra mạng và Firestore Rules.";
   }
 });
 
-// Đổi bài hoặc đáp án thì kết quả cũ không còn hợp lệ.
+// Khi đổi bài hoặc sửa đáp án, không cho lưu kết quả của bài trước.
 document.addEventListener("change", event => {
   if (event.target.matches("#difficulty, #subject, #topic")) {
     refreshBoard();
@@ -194,5 +236,49 @@ document.addEventListener("change", event => {
     savedResult = null;
   }
 });
+
+if (onHome) {
+  // Thêm đường đi tới BXH Trung bình và Khó ngay trong mục BXH Dễ.
+  const easyBoard = document.getElementById("leaderboard");
+  const links = document.createElement("div");
+  links.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px";
+
+  for (const level of ["Trung bình", "Khó"]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `Xem BXH ${level}`;
+
+    button.addEventListener("click", () => {
+      const picker = document.getElementById("difficulty");
+      picker.value = level;
+      picker.dispatchEvent(new Event("change", { bubbles: true }));
+
+      document.querySelector('nav button[data-tab="quiz"]').click();
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    links.appendChild(button);
+  }
+
+  easyBoard.prepend(links);
+
+  // BXH Dễ được mã cũ vẽ; gắn danh hiệu khi danh sách thay đổi.
+  const easyList = document.getElementById("boardList");
+
+  function markEasyLeader() {
+    const first = easyList.querySelector("li");
+    if (first && !first.querySelector(".hoc-ba-badge")) {
+      const badge = document.createElement("strong");
+      badge.className = "hoc-ba-badge";
+      badge.textContent = " · Học Bá";
+      badge.style.color = "#b45309";
+      first.appendChild(badge);
+    }
+  }
+
+  const observer = new MutationObserver(markEasyLeader);
+  observer.observe(easyList, { childList: true });
+  markEasyLeader();
+}
 
 refreshBoard();
